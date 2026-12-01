@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บัญชีเงินฝากปัจจัยนักเรียน · ม.1/2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   ตั้งค่าสีและขนาดหลัก (ปรับได้ตามต้องการ)
+   ========================================================= */
+:root{
+  --green:#1F4E3D; --green-2:#2C6B53; --green-soft:#E8F1EC;
+  --saffron:#C9820A; --saffron-soft:#FBF1DE;
+  --red:#B03A2E; --red-soft:#FBEAE8;
+  --ink:#1D2724; --muted:#64716C; --line:#DCE5E0; --bg:#F5F7F4; --card:#FFFFFF;
+  --radius:14px; --shadow:0 1px 2px rgba(20,40,30,.06),0 4px 14px rgba(20,40,30,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun",system-ui,sans-serif;font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.dep{color:#1F7A4D}.wd{color:var(--red)}
+
+/* ---------- หน้าจอเข้าสู่ระบบ ---------- */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(1200px 500px at 20% -10%,#DCEBE2 0,transparent 60%),radial-gradient(900px 500px at 120% 120%,#F6E7C8 0,transparent 55%),var(--bg)}
+.gate-card{width:min(420px,100%);background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:30px 28px;text-align:center}
+.seal{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--green);color:#fff;font-size:28px;font-weight:700;box-shadow:0 0 0 6px var(--saffron-soft)}
+.gate-card h1{font-size:1.25rem;margin:4px 0 2px}
+.gate-card p{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+.pin-input{letter-spacing:.5em;text-align:center;font-size:1.6rem!important;font-weight:600}
+
+/* ---------- ส่วนหัว ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;min-width:0;flex:1}
+.brand .seal{width:38px;height:38px;font-size:17px;margin:0;box-shadow:0 0 0 3px rgba(255,255,255,.18);background:var(--saffron)}
+.brand b{display:block;font-size:1.02rem;line-height:1.2}
+.brand span{font-size:.82rem;opacity:.85}
+.top select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:6px 10px}
+.top select option{color:var(--ink)}
+.sync{display:flex;align-items:center;gap:6px;font-size:.82rem;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:#7CE0A3;display:inline-block}
+.sync.bad i{background:#FF8A7A}.sync.busy i{background:#FFD36B;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.icon-btn{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:5px 10px;cursor:pointer}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:19}
+.tabs-inner{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:12px 14px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--green);border-bottom-color:var(--saffron);font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 80px}
+@media (max-width:700px){header.top{position:static}nav.tabs{top:0}.brand span{display:none}.kpi .v{font-size:1.35rem}}
+.closed-banner{background:var(--saffron-soft);border:1px solid #EBCB8B;color:#7A5200;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+
+/* ---------- การ์ดและปุ่ม ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{font-size:1.08rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--muted);font-size:.85rem}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;border-top:4px solid var(--line)}
+.kpi.main{border-top-color:var(--green);background:linear-gradient(180deg,#fff, var(--green-soft))}
+.kpi.k-dep{border-top-color:#2E9E66}.kpi.k-wd{border-top-color:var(--red)}.kpi.k-cnt{border-top-color:var(--saffron)}
+.kpi label{font-size:.85rem;color:var(--muted)}
+.kpi .v{font-size:1.65rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:.82rem;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600;background:var(--green);color:#fff;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid var(--line)}
+.btn.dep{background:#1F7A4D;color:#fff}.btn.wd{background:var(--red);color:#fff}
+.btn.warn{background:var(--saffron);color:#fff}
+.btn.sm{padding:5px 10px;font-size:.88rem;border-radius:8px}
+.btn.lg{padding:12px 22px;font-size:1.05rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1}
+.field label{font-size:.85rem;color:var(--muted);font-weight:500}
+.field input,.field select,.field textarea,.inp{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus,.inp:focus{outline:2px solid #9CC9B2;border-color:#9CC9B2}
+.hint{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:10px 22px;cursor:pointer;font-weight:700;color:var(--muted)}
+.seg button.on.dep{background:#1F7A4D;color:#fff}.seg button.on.wd{background:var(--red);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.9rem}
+.chip:hover{border-color:var(--green);color:var(--green)}
+.badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:600}
+.badge.red{background:var(--red-soft);color:var(--red)}.badge.gold{background:var(--saffron-soft);color:#8A5A00}.badge.gray{background:#EEF0EF;color:#6B7672}
+
+/* ---------- ตาราง ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:.94rem;background:#fff}
+.tbl th{background:var(--green);color:#fff;font-weight:600;padding:9px 10px;text-align:left;position:sticky;top:0;white-space:nowrap}
+.tbl th.num{text-align:right}
+.tbl td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl tr:nth-child(even) td{background:#FAFCFB}
+.tbl tr.void td{color:#9AA5A0;text-decoration:line-through;background:#F6F6F6}
+.tbl tr.void td.reason{text-decoration:none}
+.tbl tfoot td{font-weight:700;background:var(--saffron-soft)!important;border-top:2px solid #E5C98E}
+.tbl tr.closed td{color:#9AA5A0}
+
+/* ---------- การ์ดนักเรียน ---------- */
+.stu-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.stu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.stu:hover{border-color:#B7D3C4;box-shadow:var(--shadow)}
+.stu .no{width:30px;height:30px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+.stu .nm{font-weight:600;line-height:1.25}
+.stu .nk{font-size:.82rem;color:var(--muted)}
+.stu .bal{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stu .acts{display:flex;gap:6px}
+.stu.closed{opacity:.55}
+.stu-pick{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.pick{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;cursor:pointer;text-align:left}
+.pick b{display:block;font-size:.95rem}
+.pick span{font-size:.78rem;color:var(--muted)}
+.pick.on{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 2px #B6D7C5 inset}
+.pick:disabled{opacity:.4;cursor:not-allowed}
+.preview{border-radius:12px;background:var(--bg);padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.preview .big{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.two-col{display:grid;grid-template-columns:1.25fr .9fr;gap:16px}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* ---------- หน้าต่างยืนยัน / แจ้งเตือน ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(15,30,24,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:1.15rem}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.confirm-box{background:var(--bg);border-radius:12px;padding:12px 14px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:60;box-shadow:var(--shadow);max-width:92vw}
+.toast.ok{background:#1F7A4D}.toast.err{background:var(--red)}
+
+/* ---------- ตัวอย่างรายงานบนจอ ---------- */
+.paper-scroll{overflow:auto;background:#E9ECEA;border-radius:12px;padding:20px}
+.paper-scroll .doc-page{background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.15);margin:0 auto 20px;width:21cm;min-height:29.7cm;padding:2.5cm 2cm 2cm 3cm}
+
+/* =========================================================
+   เอกสารรายงานตามแบบหนังสือราชการ (A4)
+   ขอบบน 2.5 ซม. ซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม.
+   ฟอนต์ TH Sarabun New 16 pt (ถ้าเครื่องไม่มี ใช้ Sarabun ขนาดเทียบเท่า)
+   ========================================================= */
+.doc{--f:"TH Sarabun New","TH SarabunPSK","TH Sarabun PSK",serif;--fs:16pt;--fs-t:14pt;--lh:1.15;font-family:var(--f);font-size:var(--fs);line-height:var(--lh);color:#000}
+.doc.webfont{--f:"Sarabun",sans-serif;--fs:12pt;--fs-t:10.5pt;--lh:1.45}
+.doc .c{text-align:center}
+.doc .b{font-weight:700}
+.doc .head{text-align:center;font-weight:700;margin:0}
+.doc .head + .head{margin-top:0}
+.doc .sub{text-align:center;margin:0}
+.doc .gap{height:var(--fs)}
+.doc table.rt{width:100%;border-collapse:collapse;font-size:var(--fs-t);table-layout:fixed;margin-top:.4em}
+.doc table.rt th,.doc table.rt td{border:0.75pt solid #000;padding:1pt 4pt;vertical-align:middle}
+.doc table.rt th{font-weight:700;text-align:center;background:none}
+.doc table.rt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.doc table.rt td.cc{text-align:center}
+.doc table.rt tr{page-break-inside:avoid}
+.doc table.rt thead{display:table-header-group}
+.doc table.rt tr.total td{font-weight:700}
+.doc table.rt td.sig{height:1.35em}
+.doc .para{text-indent:2.5cm;margin:.6em 0 0;text-align:justify}
+.doc .signoff{break-inside:avoid;page-break-inside:avoid}
+.doc .sigs{display:flex;justify-content:space-between;margin-top:1.4em;break-inside:avoid;page-break-inside:avoid;gap:.5cm}
+.doc td.id{white-space:nowrap;letter-spacing:-.2pt}
+.doc .sigs.center{justify-content:center}
+.doc .sig-blk{width:50%;text-align:center;line-height:var(--lh)}
+.doc .sig-blk .ln{margin-bottom:.15em}
+.doc .foot{margin-top:1.4em;font-size:calc(var(--fs-t) - 2pt);color:#333;border-top:0.5pt solid #999;padding-top:.3em}
+.doc .annex-h{font-weight:700;margin:1em 0 .2em}
+.doc .stmt{page-break-inside:avoid;margin-bottom:.8em}
+.doc .page-break{page-break-before:always;break-before:page}
+
+#print-root{display:none}
+@page{size:A4;margin:2.5cm 2cm 2cm 3cm;@bottom-right{content:counter(page,thai);font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:12pt}}
+@media print{
+  html,body{background:#fff}
+  #app,#gate,#setup,.modal-back,.toast{display:none!important}
+  #print-root{display:block!important}
+  #print-root .doc-page{padding:0;width:auto;min-height:0;box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ตั้งค่าการเชื่อมต่อ (ครั้งแรก) ============ -->
+<section id="setup" class="gate hidden">
+  <div class="gate-card">
+    <div class="seal">฿</div>
+    <h1>ตั้งค่าการเชื่อมต่อ</h1>
+    <p>วาง URL ของ Web App จาก Google Apps Script (ลงท้ายด้วย /exec)</p>
+    <div class="field" style="text-align:left"><input id="setup-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div style="height:12px"></div>
+    <button class="btn lg" style="width:100%" onclick="saveApiUrl()">บันทึกและเชื่อมต่อ</button>
+    <p class="small" style="margin-top:14px">หรือแก้ค่า <code>API_URL</code> ในไฟล์ index.html โดยตรง</p>
+  </div>
+</section>
+
+<!-- ============ เข้าสู่ระบบด้วย PIN ============ -->
+<section id="gate" class="gate hidden">
+  <div class="gate-card">
+    <div class="seal">฿</div>
+    <h1>บัญชีเงินฝากปัจจัยนักเรียน</h1>
+    <p id="gate-sub">ครูที่ปรึกษา · โรงเรียนพระปริยัติธรรมวัดธรรมมงคล</p>
+    <form onsubmit="event.preventDefault();doLogin()">
+      <input id="pin" class="inp pin-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" maxlength="12">
+      <label class="small muted" style="display:flex;gap:6px;justify-content:center;margin:12px 0"><input type="checkbox" id="remember"> จดจำในเครื่องนี้ (เครื่องส่วนตัวเท่านั้น)</label>
+      <button class="btn lg" style="width:100%" id="login-btn">เข้าสู่ระบบ</button>
+    </form>
+    <p id="gate-err" class="small wd" style="margin-top:12px"></p>
+  </div>
+</section>
+
+<!-- ============ แอปหลัก ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><div class="seal">฿</div><div><b id="hdr-title">บัญชีเงินฝากปัจจัยนักเรียน</b><span id="hdr-sub"></span></div></div>
+      <select id="year-sel" onchange="switchYear(this.value)" title="ปีการศึกษา"></select>
+      <div class="sync busy" id="sync"><i></i><span>กำลังโหลด…</span></div>
+      <button class="icon-btn" onclick="refresh(true)" title="ดึงข้อมูลล่าสุด">↻</button>
+      <button class="icon-btn" onclick="logout()" title="ออกจากระบบ">ออก</button>
+    </div>
+  </header>
+  <nav class="tabs"><div class="tabs-inner" id="tabs">
+    <button data-tab="overview" class="on">ภาพรวม</button>
+    <button data-tab="entry">บันทึกฝาก/เบิก</button>
+    <button data-tab="batch">บันทึกทั้งห้อง</button>
+    <button data-tab="ledger">สมุดบัญชีรายรูป</button>
+    <button data-tab="list">รายการทั้งหมด</button>
+    <button data-tab="report">พิมพ์รายงาน</button>
+    <button data-tab="manage">จัดการปีและนักเรียน</button>
+  </div></nav>
+  <main>
+    <div id="closed-banner" class="closed-banner hidden"></div>
+
+    <!-- ภาพรวม -->
+    <section data-pane="overview">
+      <div class="grid kpis" id="kpis"></div>
+      <div style="height:16px"></div>
+      <div class="card">
+        <h2>ยอดคงเหลือรายรูป <small id="ov-note"></small></h2>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field" style="max-width:320px"><input id="ov-search" placeholder="ค้นหา เลขที่ ชื่อ หรือชื่อเล่น" oninput="renderOverview()"></div>
+          <div class="field" style="max-width:220px"><select id="ov-sort" onchange="renderOverview()"><option value="no">เรียงตามเลขที่</option><option value="bal">ยอดคงเหลือมาก → น้อย</option><option value="recent">มีรายการล่าสุด</option></select></div>
+        </div>
+        <div class="grid stu-grid" id="stu-grid"></div>
+      </div>
+    </section>
+
+    <!-- บันทึกรายการเดี่ยว -->
+    <section data-pane="entry" class="hidden">
+      <div class="two-col">
+        <div class="card">
+          <h2>บันทึกฝาก / เบิก</h2>
+          <div class="row">
+            <div class="field" style="max-width:220px"><label>วันที่</label><input type="date" id="e-date" onchange="updateEntryPreview()"></div>
+            <div class="field"><label>&nbsp;</label><div id="e-date-be" class="muted" style="padding:9px 0"></div></div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="field"><label>เลือกนักเรียน</label><input id="e-search" placeholder="พิมพ์เลขที่ ชื่อ หรือชื่อเล่น เพื่อกรอง" oninput="renderPicker()"></div>
+          <div style="height:8px"></div>
+          <div class="grid stu-pick" id="picker"></div>
+          <div style="height:16px"></div>
+          <div class="row">
+            <div><label class="small muted" style="display:block;margin-bottom:4px">ประเภท</label>
+              <div class="seg"><button id="t-dep" class="on dep" onclick="setType('ฝาก')">ฝาก</button><button id="t-wd" class="wd" onclick="setType('เบิก')">เบิก</button></div></div>
+            <div class="field" style="max-width:200px"><label>จำนวนเงิน (บาท)</label><input id="e-amt" type="number" inputmode="decimal" min="0" step="1" placeholder="0" oninput="updateEntryPreview()"></div>
+          </div>
+          <div style="height:8px"></div>
+          <div class="chips" id="amt-chips"></div>
+          <div style="height:12px"></div>
+          <div class="field"><label>หมายเหตุ / เหตุผล</label><input id="e-note" list="note-list" placeholder="เช่น ฝากจากผู้ปกครอง, เบิกค่ารถกลับบ้าน" maxlength="200"></div>
+          <datalist id="note-list"><option>ฝากจากผู้ปกครอง</option><option>ฝากเงินที่ได้รับจากญาติโยม</option><option>เบิกค่ารถกลับบ้าน</option><option>เบิกซื้ออุปกรณ์การเรียน</option><option>เบิกซื้อของใช้ส่วนตัว</option><option>เบิกค่ารักษาพยาบาล</option><option>เบิกปิดบัญชี</option></datalist>
+          <div style="height:14px"></div>
+          <div class="preview" id="e-preview"></div>
+          <div style="height:14px"></div>
+          <button class="btn lg" id="e-save" onclick="confirmEntry()" style="width:100%">ตรวจสอบและบันทึก</button>
+        </div>
+        <div class="card">
+          <h2>รายการที่บันทึกวันนี้ <small id="today-sum"></small></h2>
+          <div id="today-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- บันทึกทั้งห้อง -->
+    <section data-pane="batch" class="hidden">
+      <div class="card">
+        <h2>บันทึกทั้งห้องในครั้งเดียว <small>เช่น วันที่ทุกรูปได้รับปัจจัยเท่ากัน</small></h2>
+        <div class="row">
+          <div class="field" style="max-width:200px"><label>วันที่</label><input type="date" id="b-date"></div>
+          <div><label class="small muted" style="display:block;margin-bottom:4px">ประเภท</label>
+            <div class="seg"><button id="bt-dep" class="on dep" onclick="setBatchType('ฝาก')">ฝาก</button><button id="bt-wd" class="wd" onclick="setBatchType('เบิก')">เบิก</button></div></div>
+          <div class="field" style="max-width:170px"><label>จำนวนเงินต่อรูป</label><input id="b-amt" type="number" min="0" step="1" value="300"></div>
+          <button class="btn ghost" onclick="applyBatchAmount()">ใส่จำนวนนี้ให้ทุกรูปที่เลือก</button>
+          <div class="field"><label>หมายเหตุ (ใช้กับทุกรายการ)</label><input id="b-note" list="note-list" placeholder="เช่น ปัจจัยจากงานบุญ"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="tbl-wrap"><table class="tbl" id="b-table"></table></div>
+        <div style="height:14px"></div>
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div id="b-total" class="b"></div>
+          <button class="btn lg" onclick="confirmBatch()">ตรวจสอบและบันทึกทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- สมุดบัญชีรายรูป -->
+    <section data-pane="ledger" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="field" style="max-width:420px"><label>นักเรียน</label><select id="l-stu" onchange="renderLedger()"></select></div>
+          <div class="row">
+            <button class="btn ghost" onclick="gotoEntry(+document.getElementById('l-stu').value,'ฝาก')">+ ฝาก</button>
+            <button class="btn ghost" onclick="gotoEntry(+document.getElementById('l-stu').value,'เบิก')">− เบิก</button>
+            <button class="btn" onclick="printStatement()">พิมพ์สมุดบัญชีรูปนี้</button>
+          </div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="grid kpis" id="l-kpis"></div>
+        <div style="height:14px"></div>
+        <div class="tbl-wrap"><table class="tbl" id="l-table"></table></div>
+        <p class="hint">รายการที่ขีดฆ่า คือรายการที่ยกเลิกแล้ว ไม่นำมาคิดยอด แต่ยังแสดงไว้เพื่อความโปร่งใส</p>
+      </div>
+    </section>
+
+    <!-- รายการทั้งหมด -->
+    <section data-pane="list" class="hidden">
+      <div class="card">
+        <h2>รายการทั้งหมด</h2>
+        <div class="row">
+          <div class="field" style="max-width:170px"><label>ตั้งแต่วันที่</label><input type="date" id="f-from" onchange="renderList()"></div>
+          <div class="field" style="max-width:170px"><label>ถึงวันที่</label><input type="date" id="f-to" onchange="renderList()"></div>
+          <div class="field" style="max-width:150px"><label>ประเภท</label><select id="f-type" onchange="renderList()"><option value="">ทั้งหมด</option><option>ฝาก</option><option>เบิก</option></select></div>
+          <div class="field" style="max-width:150px"><label>สถานะ</label><select id="f-status" onchange="renderList()"><option value="">ทั้งหมด</option><option>ปกติ</option><option>ยกเลิก</option></select></div>
+          <div class="field"><label>ค้นหา</label><input id="f-q" placeholder="ชื่อ รหัสรายการ หมายเหตุ" oninput="renderList()"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div id="f-sum" class="small muted" style="margin-bottom:8px"></div>
+        <div class="tbl-wrap"><table class="tbl" id="f-table"></table></div>
+      </div>
+    </section>
+
+    <!-- รายงาน -->
+    <section data-pane="report" class="hidden">
+      <div class="card">
+        <h2>พิมพ์รายงาน <small>กระดาษ A4 ตามแบบหนังสือราชการ</small></h2>
+        <div class="row">
+          <div class="field" style="max-width:240px"><label>ชนิดเอกสาร</label>
+            <select id="r-kind" onchange="renderReport()"><option value="summary">รายงานบัญชีเงินฝาก (ตารางรวมทั้งห้อง)</option><option value="handover">บันทึกส่งมอบเงินฝาก (สิ้นปี)</option></select></div>
+          <div class="field" style="max-width:200px"><label>ช่วงเวลา</label>
+            <select id="r-preset" onchange="applyPreset()"><option value="all">ทั้งปีจนถึงวันที่เลือก</option><option value="month">เดือนนี้</option><option value="lastmonth">เดือนที่แล้ว</option><option value="custom">กำหนดเอง</option></select></div>
+          <div class="field" style="max-width:170px"><label>ตั้งแต่วันที่</label><input type="date" id="r-from" onchange="setPresetCustom()"></div>
+          <div class="field" style="max-width:170px"><label>ถึงวันที่</label><input type="date" id="r-to" onchange="setPresetCustom()"></div>
+          <div class="field" style="max-width:180px"><label>วันที่ลงนาม</label><input type="date" id="r-sign" onchange="renderReport()"><span class="hint">เว้นว่างได้ เพื่อเขียนด้วยมือ</span></div>
+        </div>
+        <div style="height:10px"></div>
+        <div class="row" style="align-items:center">
+          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="r-annex" onchange="renderReport()"> แนบรายละเอียดรายการรายรูปท้ายรายงาน</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="r-thai" checked onchange="renderReport()"> ใช้เลขไทย</label>
+          <span class="badge gray" id="font-note"></span>
+          <span style="flex:1"></span>
+          <button class="btn lg" onclick="printReport()">🖨 พิมพ์ / บันทึกเป็น PDF</button>
+        </div>
+        <p class="hint">ตอนพิมพ์ให้เลือกกระดาษ A4 และตั้ง "ระยะขอบ: ค่าเริ่มต้น" กับ "ปิดหัวกระดาษและท้ายกระดาษ" ระบบตั้งขอบตามแบบราชการไว้ให้แล้ว</p>
+      </div>
+      <div class="paper-scroll" id="r-preview"></div>
+    </section>
+
+    <!-- จัดการ -->
+    <section data-pane="manage" class="hidden">
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <h2>ข้อมูลปีการศึกษา <small id="m-year"></small></h2>
+            <div id="m-info" class="small"></div>
+            <p class="hint">แก้ชื่อหรือตำแหน่งผู้ลงนามได้ที่หน้า <b>ตั้งค่า</b> ใน Google Sheet แล้วกดปุ่ม ↻ ด้านบน</p>
+          </div>
+          <div class="card">
+            <h2>นักเรียนในปีนี้</h2>
+            <div class="tbl-wrap"><table class="tbl" id="m-students"></table></div>
+            <details style="margin-top:12px"><summary class="b" style="cursor:pointer">+ เพิ่มนักเรียน (ย้ายเข้าระหว่างปี)</summary>
+              <div style="height:10px"></div>
+              <div class="row">
+                <div class="field" style="max-width:90px"><label>เลขที่</label><input id="ns-no" type="number"></div>
+                <div class="field" style="max-width:150px"><label>รหัสนักเรียน</label><input id="ns-id" type="number"></div>
+                <div class="field" style="max-width:120px"><label>คำนำหน้า</label><input id="ns-prefix" value="สามเณร"></div>
+              </div>
+              <div class="row">
+                <div class="field"><label>ชื่อ</label><input id="ns-first"></div>
+                <div class="field"><label>นามสกุล</label><input id="ns-last"></div>
+                <div class="field" style="max-width:140px"><label>ชื่อเล่น</label><input id="ns-nick"></div>
+                <button class="btn" onclick="addStudent()">เพิ่ม</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2>ปิดปีบัญชี</h2>
+            <p class="small">เมื่อสิ้นปีการศึกษา ให้พิมพ์ <b>บันทึกส่งมอบเงินฝาก</b> ที่แท็บพิมพ์รายงาน ส่งมอบเงินพร้อมเอกสารให้ครูที่ปรึกษาคนใหม่ แล้วจึงปิดปี หลังปิดแล้วจะบันทึกเพิ่มไม่ได้ ดูย้อนหลังได้ตลอด</p>
+            <div class="field"><label id="close-label">พิมพ์คำยืนยัน</label><input id="close-confirm" placeholder=""></div>
+            <div style="height:10px"></div>
+            <button class="btn warn" onclick="closeYear()">ปิดปีบัญชี</button>
+          </div>
+          <div class="card">
+            <h2>เปิดปีการศึกษาใหม่</h2>
+            <p class="small">ระบบจะสร้างหน้า บัญชีเงินฝาก / รายการ / นักเรียน ของปีใหม่ในชีตเดิม พร้อมสูตรครบ ปีเก่ายังอยู่ครบ</p>
+            <div class="row">
+              <div class="field" style="max-width:120px"><label>ปีการศึกษา</label><input id="ny-year" type="number"></div>
+              <div class="field" style="max-width:120px"><label>ชั้น/ห้อง</label><input id="ny-class" placeholder="1/2"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>ครูที่ปรึกษา</label><input id="ny-adv"></div>
+              <div class="field"><label>ตำแหน่ง</label><input id="ny-advpos"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>ผู้ลงนามที่ 2</label><input id="ny-s2"></div>
+              <div class="field"><label>ตำแหน่ง</label><input id="ny-s2pos"></div>
+              <div class="field"><label>ฝ่าย</label><input id="ny-s2role"></div>
+            </div>
+            <div class="field"><label>รายชื่อนักเรียน (คัดลอกจาก Excel/ชีต วางได้เลย)</label>
+              <textarea id="ny-list" rows="6" placeholder="เลขที่ [Tab] รหัส [Tab] ชื่อ [Tab] นามสกุล [Tab] ชื่อเล่น&#10;1	70700001	สมชาย	ใจดี	ต้น" oninput="previewNewList()"></textarea>
+              <span class="hint" id="ny-prev">รองรับ 5 คอลัมน์ (เลขที่ รหัส ชื่อ นามสกุล ชื่อเล่น) หรือ 6 คอลัมน์ (มีคำนำหน้าหลังรหัส)</span></div>
+            <div style="height:10px"></div>
+            <button class="btn" onclick="openYear()">สร้างปีใหม่</button>
+          </div>
+          <div class="card">
+            <h2>การเชื่อมต่อ</h2>
+            <p class="small muted" id="m-api" style="word-break:break-all"></p>
+            <button class="btn ghost sm" onclick="resetApi()">เปลี่ยน URL ของ Web App</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="print-root"></div>
+
+<script>
+/* =========================================================
+   ตั้งค่า: วาง URL ของ Web App (Apps Script) ที่นี่
+   ถ้าเว้นว่าง ระบบจะถาม URL ตอนเปิดครั้งแรก แล้วจำไว้ในเบราว์เซอร์
+   ========================================================= */
+const API_URL = '';
+const POLL_MS = 15000;          // ดึงข้อมูลล่าสุดจากชีตทุก 15 วินาที
+const QUICK_AMOUNTS = [20, 50, 100, 200, 300, 500, 1000];
+
+/* ---------------- ที่เก็บค่าในเบราว์เซอร์ (กันพังในโหมดส่วนตัว) ---------------- */
+const store = {
+  get(k, s){ try{ return (s ? sessionStorage : localStorage).getItem(k); }catch(e){ return null; } },
+  set(k, v, s){ try{ (s ? sessionStorage : localStorage).setItem(k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
+};
+
+const S = { api: API_URL || store.get('dep_api') || '', pin: store.get('dep_pin', true) || store.get('dep_pin') || '',
+  config: null, year: null, data: null, tab: 'overview', sel: null, type: 'ฝาก', btype: 'ฝาก', busy: false, lastSync: null, batch: {} };
+
+/* ---------------- ตัวช่วยทั่วไป ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const fmtDash = n => (Math.abs(n) < 0.005 ? '-' : (n < 0 ? '(' + fmt(-n) + ')' : fmt(n)));
+const TH_DIG = '๐๑๒๓๔๕๖๗๘๙';
+const thd = s => String(s).replace(/[0-9]/g, d => TH_DIG[d]);
+const MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONTHS_S = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+function todayISO(){ const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); return p; }
+function parts(iso){ const [y,m,d] = iso.split('-').map(Number); return { y, m, d }; }
+function beShort(iso){ if(!iso) return ''; const p = parts(iso); return p.d + '/' + p.m + '/' + (p.y + 543); }
+function beMid(iso){ if(!iso) return ''; const p = parts(iso); return p.d + ' ' + MONTHS_S[p.m-1] + ' ' + (p.y + 543); }
+function beLong(iso){ if(!iso) return ''; const p = parts(iso); return p.d + ' ' + MONTHS[p.m-1] + ' พ.ศ. ' + (p.y + 543); }
+function dayName(iso){ const p = parts(iso); return DAYS[new Date(Date.UTC(p.y, p.m-1, p.d)).getUTCDay()]; }
+function fullName(s){ return s.prefix + s.first + ' ' + s.last; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+/* จำนวนเงินเป็นตัวอักษร (แบบเดียวกับ BAHTTEXT ในชีต) */
+function bahtText(num){
+  num = Math.round(Number(num) * 100) / 100;
+  if (num === 0) return 'ศูนย์บาทถ้วน';
+  const neg = num < 0; num = Math.abs(num);
+  const D = ['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], P = ['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  const read = n => {
+    if (n === 0) return '';
+    if (n >= 1e6) return read(Math.floor(n / 1e6)) + 'ล้าน' + readUnder(n % 1e6, true);
+    return readUnder(n, false);
+  };
+  const readUnder = (n, higher) => {
+    const s = String(n); let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const d = +s[i], pos = s.length - i - 1;
+      if (d === 0) continue;
+      if (pos === 1 && d === 1) out += 'สิบ';
+      else if (pos === 1 && d === 2) out += 'ยี่สิบ';
+      else if (pos === 0 && d === 1 && (n > 1 || higher)) out += 'เอ็ด';
+      else out += D[d] + P[pos];
+    }
+    return out;
+  };
+  const baht = Math.floor(num), sat = Math.round((num - baht) * 100);
+  let t = (baht ? read(baht) + 'บาท' : '') + (sat ? read(sat) + 'สตางค์' : 'ถ้วน');
+  return (neg ? 'ลบ' : '') + t;
+}
+
+/* รหัสตรวจสอบข้อมูล: คำนวณจากรายการทั้งหมดที่ใช้ทำรายงาน ใช้เทียบเอกสารที่พิมพ์กับข้อมูลในระบบ */
+function checksum(list){
+  let h = 0x811c9dc5;
+  const str = list.map(t => [t.id, t.date, t.sid, t.type, t.amount, t.status].join('|')).join(';');
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('00000000' + h.toString(16).toUpperCase()).slice(-8);
+}
+
+/* ---------------- การเรียก API ---------------- */
+async function api(action, payload = {}){
+  const res = await fetch(S.api, { method: 'POST', body: JSON.stringify(Object.assign({ action, pin: S.pin }, payload)) });
+  let j;
+  try { j = await res.json(); } catch(e){ throw new Error('เชื่อมต่อ Web App ไม่ได้ ตรวจสอบ URL และการ Deploy'); }
+  if (!j.ok) { const e = new Error(j.error || 'เกิดข้อผิดพลาด'); e.code = j.code; throw e; }
+  return j.data;
+}
+
+/* ---------------- หน้าจอเริ่มต้น ---------------- */
+function show(id){ ['setup','gate','app'].forEach(x => $(x).classList.toggle('hidden', x !== id)); }
+function saveApiUrl(){
+  const u = $('setup-url').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)) { toast('URL ต้องขึ้นต้นด้วย https://script.google.com/', 'err'); return; }
+  S.api = u; store.set('dep_api', u); show('gate'); $('pin').focus();
+}
+function resetApi(){ if (API_URL) { toast('URL ถูกกำหนดไว้ในไฟล์ index.html ให้แก้ที่ไฟล์', 'err'); return; } store.del('dep_api'); S.api=''; show('setup'); }
+async function doLogin(){
+  S.pin = $('pin').value.trim();
+  $('gate-err').textContent = ''; $('login-btn').disabled = true; $('login-btn').textContent = 'กำลังตรวจสอบ…';
+  try {
+    const d = await api('login');
+    if ($('remember').checked) store.set('dep_pin', S.pin); else store.set('dep_pin', S.pin, true);
+    await startApp(d.config);
+  } catch(e) {
+    $('gate-err').textContent = e.message;
+  } finally { $('login-btn').disabled = false; $('login-btn').textContent = 'เข้าสู่ระบบ'; }
+}
+function logout(){ store.del('dep_pin'); S.pin = ''; location.reload(); }
+
+async function startApp(config){
+  S.config = config;
+  const ys = config.years.map(y => y.year).sort((a,b) => b-a);
+  const saved = +store.get('dep_year');
+  S.year = ys.includes(saved) ? saved : (ys.includes(config.currentYear) ? config.currentYear : ys[0]);
+  $('year-sel').innerHTML = ys.map(y => { const i = config.years.find(v => v.year === y); return `<option value="${y}">ปีการศึกษา ${y}${i.status === 'ปิดยอด' ? ' (ปิดยอด)' : ''}</option>`; }).join('');
+  $('year-sel').value = S.year;
+  show('app');
+  ['e-date','b-date','r-to'].forEach(id => $(id).value = todayISO());
+  $('e-date').max = $('b-date').max = todayISO();
+  $('amt-chips').innerHTML = QUICK_AMOUNTS.map(a => `<button class="chip" onclick="setAmt(${a})">${fmt(a)}</button>`).join('') + `<button class="chip" onclick="setAmt(balanceOf(S.sel))">ทั้งหมด</button>`;
+  $('m-api').textContent = 'Web App: ' + S.api;
+  detectFont();
+  await refresh(true);
+  setInterval(() => { if (document.visibilityState === 'visible' && !S.busy) refresh(false); }, POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.busy) refresh(false); });
+}
+
+async function switchYear(y){ S.year = +y; store.set('dep_year', y); S.sel = null; S.batch = {}; await refresh(true); }
+
+/* ---------------- ดึงข้อมูลและตรวจความตรงกัน ---------------- */
+async function refresh(force){
+  setSync('busy', 'กำลังดึงข้อมูล…');
+  try {
+    const d = await api('getYear', { year: S.year });
+    const changed = !S.data || S.data.version !== d.version || S.data.year !== d.year || force;
+    setData(d, changed);
+  } catch(e) {
+    setSync('bad', e.message.slice(0, 60));
+    if (e.code === 'AUTH' || e.code === 'LOCKED') { store.del('dep_pin'); show('gate'); $('gate-err').textContent = e.message; }
+  }
+}
+
+function setData(d, rerender = true){
+  S.data = d; S.lastSync = new Date();
+  // คำนวณยอดจากสมุดรายการฝั่งเว็บ แล้วเทียบกับยอดที่สูตรในชีตคำนวณ
+  const calc = computeBalances(d.tx);
+  const bad = d.summary.filter(s => Math.abs((calc[s.id] || 0) - s.bal) > 0.001);
+  const totalCalc = Object.values(calc).reduce((a,b) => a+b, 0);
+  const ok = !bad.length && Math.abs(totalCalc - d.totals.bal) < 0.001 && !d.mismatch.length && d.check.startsWith('✓');
+  const t = S.lastSync.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  setSync(ok ? '' : 'bad', ok ? `ตรงกับชีต 100% · ${t}` : `ยอดไม่ตรงกับชีต ${bad.length} รูป · ${t}`);
+  const info = d.info;
+  $('hdr-sub').textContent = `ชั้นมัธยมศึกษาปีที่ ${info.classroom} · ปีการศึกษา ${d.year} · ${info.advisor}`;
+  const closed = info.status === 'ปิดยอด';
+  $('closed-banner').classList.toggle('hidden', !closed);
+  $('closed-banner').innerHTML = closed ? `🔒 ปีบัญชี ${d.year} ปิดยอดแล้ว${info.closedAt ? ' เมื่อ ' + esc(info.closedAt) : ''} ดูข้อมูลและพิมพ์รายงานได้ แต่บันทึกเพิ่มไม่ได้` : '';
+  document.querySelectorAll('[data-pane="entry"] button, [data-pane="batch"] button').forEach(b => { if (closed) b.disabled = true; else b.disabled = false; });
+  if (rerender) renderAll();
+}
+
+function setSync(cls, text){ const el = $('sync'); el.className = 'sync ' + cls; el.querySelector('span').textContent = text; }
+
+function computeBalances(tx){
+  const m = {};
+  tx.forEach(t => { if (t.status === 'ยกเลิก') return; m[t.sid] = (m[t.sid] || 0) + (t.type === 'ฝาก' ? t.amount : -t.amount); });
+  return m;
+}
+function balanceOf(sid){ if (!sid || !S.data) return 0; const s = S.data.summary.find(x => x.id === sid); return s ? s.bal : 0; }
+function stu(sid){ return S.data.students.find(s => s.id === sid); }
+function activeTx(){ return S.data.tx.filter(t => t.status !== 'ยกเลิก'); }
+function isClosed(){ return S.data && S.data.info.status === 'ปิดยอด'; }
+
+/* ---------------- แท็บ ---------------- */
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) openTab(b.dataset.tab); });
+function openTab(t){
+  S.tab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t));
+  renderTab(t);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderAll(){ renderTab(S.tab); if (S.tab !== 'overview') renderKpis(); }
+function renderTab(t){
+  if (!S.data) return;
+  ({ overview: renderOverview, entry: renderEntry, batch: renderBatch, ledger: renderLedger, list: renderList, report: renderReport, manage: renderManage })[t]();
+}
+
+/* ---------------- ภาพรวม ---------------- */
+function renderKpis(){
+  const d = S.data, today = todayISO();
+  const tt = activeTx().filter(t => t.date === today);
+  const td = tt.filter(t => t.type === 'ฝาก').reduce((a,t) => a + t.amount, 0), tw = tt.filter(t => t.type === 'เบิก').reduce((a,t) => a + t.amount, 0);
+  const openCount = d.students.filter(s => s.status !== 'ปิดบัญชี').length;
+  $('kpis').innerHTML = `
+    <div class="kpi main"><label>ยอดเงินฝากคงเหลือทั้งห้อง</label><div class="v">${fmt(d.totals.bal)} <small style="font-size:1rem">บาท</small></div><div class="s">${esc(bahtText(d.totals.bal))}</div></div>
+    <div class="kpi k-dep"><label>ฝากสะสม</label><div class="v dep">${fmt(d.totals.dep)}</div><div class="s">วันนี้ +${fmt(td)}</div></div>
+    <div class="kpi k-wd"><label>เบิกสะสม</label><div class="v wd">${fmt(d.totals.wd)}</div><div class="s">วันนี้ −${fmt(tw)}</div></div>
+    <div class="kpi k-cnt"><label>รายการ / บัญชีที่เปิดอยู่</label><div class="v">${fmt(d.totals.count)}</div><div class="s">${openCount} จาก ${d.students.length} รูป · รหัสตรวจสอบ ${checksum(d.tx)}</div></div>`;
+}
+function renderOverview(){
+  renderKpis();
+  const q = $('ov-search').value.trim().toLowerCase(), sort = $('ov-sort').value;
+  const last = {}; S.data.tx.forEach(t => { if (t.status !== 'ยกเลิก' && (!last[t.sid] || t.date >= last[t.sid])) last[t.sid] = t.date; });
+  let list = S.data.students.filter(s => !q || [s.no, s.first, s.last, s.nick, s.id].join(' ').toLowerCase().includes(q));
+  if (sort === 'bal') list.sort((a,b) => balanceOf(b.id) - balanceOf(a.id));
+  else if (sort === 'recent') list.sort((a,b) => (last[b.id]||'').localeCompare(last[a.id]||''));
+  else list.sort((a,b) => a.no - b.no);
+  const closed = isClosed();
+  $('ov-note').textContent = `${S.data.students.length} รูป · ข้อมูลล่าสุดจากชีตทุก ${POLL_MS/1000} วินาที`;
+  $('stu-grid').innerHTML = list.map(s => {
+    const b = balanceOf(s.id), cl = s.status === 'ปิดบัญชี';
+    return `<div class="stu ${cl ? 'closed' : ''}">
+      <div style="display:flex;gap:10px;align-items:center"><div class="no">${s.no}</div><div style="min-width:0"><div class="nm">${esc(s.first)} ${esc(s.last)}</div><div class="nk">${esc(s.nick)} · ${s.id}${cl ? ' · <span class="badge gray">ปิดบัญชี</span>' : ''}</div></div></div>
+      <div class="bal ${b < 0 ? 'wd' : ''}">${fmt(b)} <small class="muted" style="font-size:.8rem;font-weight:400">บาท</small></div>
+      <div class="small muted">ล่าสุด ${last[s.id] ? beMid(last[s.id]) : '-'}</div>
+      <div class="acts">
+        <button class="btn dep sm" ${closed || cl ? 'disabled' : ''} onclick="gotoEntry(${s.id},'ฝาก')">ฝาก</button>
+        <button class="btn wd sm" ${closed || cl || b <= 0 ? 'disabled' : ''} onclick="gotoEntry(${s.id},'เบิก')">เบิก</button>
+        <button class="btn ghost sm" onclick="gotoLedger(${s.id})">สมุดบัญชี</button>
+      </div></div>`;
+  }).join('') || '<p class="muted">ไม่พบนักเรียน</p>';
+}
+function gotoEntry(sid, type){ S.sel = sid; S.type = type; openTab('entry'); $('e-amt').focus(); }
+function gotoLedger(sid){ openTab('ledger'); $('l-stu').value = sid; renderLedger(); }
+
+/* ---------------- บันทึกเดี่ยว ---------------- */
+function renderEntry(){ setType(S.type, true); renderPicker(); updateEntryPreview(); renderToday(); }
+function renderPicker(){
+  const q = $('e-search').value.trim().toLowerCase();
+  const list = S.data.students.filter(s => !q || [s.no, s.first, s.last, s.nick, s.id].join(' ').toLowerCase().includes(q)).sort((a,b) => a.no - b.no);
+  $('picker').innerHTML = list.map(s => `<button class="pick ${S.sel === s.id ? 'on' : ''}" ${s.status === 'ปิดบัญชี' ? 'disabled' : ''} onclick="pickStu(${s.id})"><b>${s.no}. ${esc(s.nick || s.first)}</b><span>${esc(s.first)} · ${fmt(balanceOf(s.id))} ฿</span></button>`).join('');
+  if (list.length === 1 && q && list[0].status !== 'ปิดบัญชี' && S.sel !== list[0].id) pickStu(list[0].id);
+}
+function pickStu(id){ S.sel = id; renderPicker(); updateEntryPreview(); }
+function setType(t, silent){ S.type = t; $('t-dep').className = t === 'ฝาก' ? 'on dep' : 'dep'; $('t-wd').className = t === 'เบิก' ? 'on wd' : 'wd'; if (!silent) updateEntryPreview(); }
+function setAmt(a){ $('e-amt').value = a; updateEntryPreview(); }
+function updateEntryPreview(){
+  const d = $('e-date').value;
+  $('e-date-be').textContent = d ? `วัน${dayName(d)}ที่ ${beLong(d)}` : '';
+  const s = S.sel && stu(S.sel), amt = Number($('e-amt').value) || 0;
+  if (!s) { $('e-preview').innerHTML = '<span class="muted">เลือกนักเรียนก่อน</span>'; $('e-save').disabled = true; return; }
+  const b = balanceOf(s.id), after = S.type === 'ฝาก' ? b + amt : b - amt;
+  const err = S.type === 'เบิก' && amt > b ? `ยอดคงเหลือไม่พอ (มี ${fmt(b)} บาท)` : '';
+  $('e-preview').innerHTML = `<div><div class="b">${esc(fullName(s))}</div><div class="small muted">เลขที่ ${s.no} · ${s.id} · ${esc(s.nick)}</div></div>
+    <div class="num"><div class="small muted">ยอดเดิม → ยอดใหม่</div><div class="big">${fmt(b)} → <span class="${S.type === 'ฝาก' ? 'dep' : 'wd'}">${fmt(after)}</span></div>${err ? `<div class="small wd b">${err}</div>` : ''}</div>`;
+  $('e-save').disabled = isClosed() || !amt || amt <= 0 || !!err || !d;
+  $('e-save').className = 'btn lg ' + (S.type === 'ฝาก' ? 'dep' : 'wd');
+  $('e-save').textContent = `ตรวจสอบและบันทึก${S.type} ${amt ? fmt(amt) + ' บาท' : ''}`;
+}
+function renderToday(){
+  const today = todayISO(), list = S.data.tx.filter(t => t.date === today || (t.by === 'หน้าเว็บ' && (t.ts || '').startsWith(beShort(today) + ' '))).slice().reverse();
+  const act = list.filter(t => t.status !== 'ยกเลิก');
+  $('today-sum').textContent = `ฝาก ${fmt(act.filter(t=>t.type==='ฝาก').reduce((a,t)=>a+t.amount,0))} · เบิก ${fmt(act.filter(t=>t.type==='เบิก').reduce((a,t)=>a+t.amount,0))}`;
+  $('today-list').innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>รหัส</th><th>นักเรียน</th><th class="num">จำนวน</th><th></th></tr>${list.map(t => `
+    <tr class="${t.status === 'ยกเลิก' ? 'void' : ''}"><td class="small">${t.id}<br><span class="muted">${beShort(t.date)}</span></td><td>${esc(t.name.replace('สามเณร',''))}<div class="small muted">${esc(t.note)}</div></td>
+    <td class="num ${t.type === 'ฝาก' ? 'dep' : 'wd'}">${t.type === 'ฝาก' ? '+' : '−'}${fmt(t.amount)}</td>
+    <td>${t.status !== 'ยกเลิก' && !isClosed() ? `<button class="btn ghost sm" onclick="askVoid('${t.id}')">ยกเลิก</button>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="muted">ยังไม่มีรายการวันนี้</p>';
+}
+function confirmEntry(){
+  const s = stu(S.sel), amt = Math.round(Number($('e-amt').value) * 100) / 100, date = $('e-date').value, note = $('e-note').value.trim();
+  if (!s || !(amt > 0)) return;
+  const b = balanceOf(s.id), after = S.type === 'ฝาก' ? b + amt : b - amt;
+  modal(`ยืนยันการบันทึก${S.type}`, `<div class="confirm-box">
+      <div>วันที่ <b>${beLong(date)}</b></div>
+      <div>${esc(fullName(s))} (เลขที่ ${s.no})</div>
+      <div style="font-size:1.4rem" class="b ${S.type === 'ฝาก' ? 'dep' : 'wd'}">${S.type} ${fmt(amt)} บาท</div>
+      <div class="small">(${esc(bahtText(amt))})</div>
+      <div>ยอดคงเหลือ ${fmt(b)} → <b>${fmt(after)}</b> บาท</div>
+      ${note ? `<div class="small">หมายเหตุ: ${esc(note)}</div>` : ''}</div>`,
+    [{ label: 'แก้ไข', cls: 'ghost' }, { label: `ยืนยัน${S.type}`, cls: S.type === 'ฝาก' ? 'dep' : 'wd', fn: async () => {
+      const res = await mutate('add', { year: S.year, date, sid: s.id, type: S.type, amount: amt, note, clientKey: uid() });
+      if (res) { toast(`บันทึกแล้ว ${res.ids.join(', ')} · ยอดคงเหลือ ${fmt(balanceOf(s.id))} บาท`, 'ok'); $('e-amt').value = ''; $('e-note').value = ''; updateEntryPreview(); }
+    }}]);
+}
+
+/* ---------------- บันทึกทั้งห้อง ---------------- */
+function setBatchType(t){ S.btype = t; $('bt-dep').className = t === 'ฝาก' ? 'on dep' : 'dep'; $('bt-wd').className = t === 'เบิก' ? 'on wd' : 'wd'; renderBatch(); }
+function renderBatch(){
+  const list = S.data.students.slice().sort((a,b) => a.no - b.no);
+  const allOn = list.filter(s => s.status !== 'ปิดบัญชี').every(s => S.batch[s.id] && S.batch[s.id].on);
+  $('b-table').innerHTML = `<tr><th style="width:44px"><input type="checkbox" id="b-all" title="เลือกทั้งหมด" ${allOn ? 'checked' : ''} onchange="batchAll(this.checked)"></th><th>เลขที่</th><th>ชื่อ</th><th class="num">คงเหลือ</th><th style="width:150px">จำนวนเงิน</th><th class="num">หลังบันทึก</th></tr>` +
+    list.map(s => {
+      const it = S.batch[s.id] || {}, b = balanceOf(s.id), cl = s.status === 'ปิดบัญชี';
+      const amt = Number(it.amount) || 0, after = S.btype === 'ฝาก' ? b + amt : b - amt;
+      return `<tr class="${cl ? 'closed' : ''}"><td><input type="checkbox" ${it.on ? 'checked' : ''} ${cl ? 'disabled' : ''} onchange="batchToggle(${s.id},this.checked)"></td><td>${s.no}</td><td>${esc(fullName(s))} <span class="muted small">${esc(s.nick)}</span></td>
+        <td class="num">${fmt(b)}</td><td><input class="inp" type="number" min="0" value="${it.on ? (it.amount ?? '') : ''}" ${it.on ? '' : 'disabled'} oninput="batchAmt(${s.id},this.value)"></td>
+        <td class="num ${it.on && after < 0 ? 'wd b' : ''}" id="ba-${s.id}">${it.on ? fmt(after) : ''}</td></tr>`;
+    }).join('');
+  batchTotals();
+}
+function batchTotals(){
+  const on = Object.entries(S.batch).filter(([,v]) => v.on && Number(v.amount) > 0);
+  $('b-total').textContent = `เลือก ${on.length} รูป · รวม${S.btype} ${fmt(on.reduce((a,[,v]) => a + Number(v.amount), 0))} บาท`;
+}
+function batchAll(c){ S.data.students.forEach(s => { if (s.status !== 'ปิดบัญชี') S.batch[s.id] = { on: c, amount: (S.batch[s.id] && S.batch[s.id].amount) || $('b-amt').value }; }); renderBatch(); }
+function batchToggle(id, c){ S.batch[id] = { on: c, amount: (S.batch[id] && S.batch[id].amount) || $('b-amt').value }; renderBatch(); }
+function batchAmt(id, v){
+  S.batch[id] = { on: true, amount: v };
+  const b = balanceOf(id), a = Number(v) || 0, after = S.btype === 'ฝาก' ? b + a : b - a, cell = $('ba-' + id);
+  if (cell) { cell.textContent = fmt(after); cell.className = 'num' + (after < 0 ? ' wd b' : ''); }
+  batchTotals();
+}
+function applyBatchAmount(){ Object.keys(S.batch).forEach(k => { if (S.batch[k].on) S.batch[k].amount = $('b-amt').value; }); renderBatch(); }
+function confirmBatch(){
+  const items = Object.entries(S.batch).filter(([,v]) => v.on && Number(v.amount) > 0).map(([k,v]) => ({ sid: +k, amount: Math.round(Number(v.amount) * 100) / 100 }));
+  if (!items.length) { toast('ยังไม่ได้เลือกนักเรียน', 'err'); return; }
+  const date = $('b-date').value, note = $('b-note').value.trim();
+  if (S.btype === 'เบิก') { const bad = items.filter(i => i.amount > balanceOf(i.sid)); if (bad.length) { toast(`ยอดไม่พอ ${bad.length} รูป: ` + bad.map(i => stu(i.sid).nick).join(', '), 'err'); return; } }
+  const total = items.reduce((a,i) => a + i.amount, 0);
+  modal(`ยืนยันบันทึก${S.btype}ทั้งห้อง`, `<div class="confirm-box"><div>วันที่ <b>${beLong(date)}</b></div><div>${items.length} รูป รวม <b class="${S.btype==='ฝาก'?'dep':'wd'}">${fmt(total)} บาท</b></div><div class="small">(${esc(bahtText(total))})</div>${note ? `<div class="small">หมายเหตุ: ${esc(note)}</div>` : ''}
+    <div class="small muted" style="margin-top:6px">${items.map(i => `${stu(i.sid).no}. ${esc(stu(i.sid).nick)} ${fmt(i.amount)}`).join(' · ')}</div></div>`,
+    [{ label: 'แก้ไข', cls: 'ghost' }, { label: 'ยืนยันบันทึกทั้งหมด', cls: S.btype === 'ฝาก' ? 'dep' : 'wd', fn: async () => {
+      const res = await mutate('batch', { year: S.year, date, type: S.btype, items, note, clientKey: uid() });
+      if (res) { toast(`บันทึกแล้ว ${res.ids.length} รายการ (${res.ids[0]} – ${res.ids[res.ids.length-1]})`, 'ok'); S.batch = {}; renderBatch(); }
+    }}]);
+}
+
+/* ---------------- สมุดบัญชีรายรูป ---------------- */
+function statementRows(sid, from, to){
+  const rows = S.data.tx.filter(t => t.sid === sid && (!to || t.date <= to)).sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  let bal = 0, carry = 0; const out = [];
+  rows.forEach(t => {
+    const v = t.status === 'ยกเลิก' ? 0 : (t.type === 'ฝาก' ? t.amount : -t.amount);
+    if (from && t.date < from) { carry += v; bal += v; return; }
+    bal += v; out.push(Object.assign({ bal }, t));
+  });
+  return { carry, rows: out, end: bal };
+}
+function renderLedger(){
+  const sel = $('l-stu'), cur = +sel.value || S.sel || (S.data.students[0] && S.data.students[0].id);
+  sel.innerHTML = S.data.students.slice().sort((a,b) => a.no - b.no).map(s => `<option value="${s.id}">${s.no}. ${esc(fullName(s))} (${esc(s.nick)})</option>`).join('');
+  if (cur) sel.value = cur;
+  const sid = +sel.value; if (!sid) return;
+  const st = statementRows(sid), s = stu(sid), sm = S.data.summary.find(x => x.id === sid) || {};
+  $('l-kpis').innerHTML = `<div class="kpi main"><label>คงเหลือ</label><div class="v">${fmt(sm.bal)}</div><div class="s">${esc(bahtText(sm.bal || 0))}</div></div>
+    <div class="kpi k-dep"><label>ฝากรวม</label><div class="v dep">${fmt(sm.dep)}</div></div><div class="kpi k-wd"><label>เบิกรวม</label><div class="v wd">${fmt(sm.wd)}</div></div>
+    <div class="kpi k-cnt"><label>จำนวนรายการ</label><div class="v">${sm.count || 0}</div><div class="s">สถานะ: ${esc(s.status)}</div></div>`;
+  $('l-table').innerHTML = `<tr><th>วันที่</th><th>รหัสรายการ</th><th>หมายเหตุ</th><th class="num">ฝาก</th><th class="num">เบิก</th><th class="num">คงเหลือ</th><th>ที่มา</th><th></th></tr>` +
+    st.rows.map(t => `<tr class="${t.status === 'ยกเลิก' ? 'void' : ''}"><td>${beShort(t.date)}</td><td class="small">${t.id}</td><td>${esc(t.note)}${t.status === 'ยกเลิก' ? `</td>` : '</td>'}
+      <td class="num dep">${t.type === 'ฝาก' ? fmt(t.amount) : ''}</td><td class="num wd">${t.type === 'เบิก' ? fmt(t.amount) : ''}</td><td class="num b">${t.status === 'ยกเลิก' ? '' : fmt(t.bal)}</td>
+      <td class="small muted reason">${esc(t.ref)}${t.status === 'ยกเลิก' ? `<br><span class="wd">ยกเลิก: ${esc(t.voidReason)}</span>` : ''}</td>
+      <td>${t.status !== 'ยกเลิก' && !isClosed() ? `<button class="btn ghost sm" onclick="askVoid('${t.id}')">ยกเลิก</button>` : ''}</td></tr>`).join('') +
+    `<tfoot><tr><td colspan="3">รวม</td><td class="num">${fmt(sm.dep)}</td><td class="num">${fmt(sm.wd)}</td><td class="num">${fmt(sm.bal)}</td><td colspan="2"></td></tr></tfoot>`;
+}
+
+/* ---------------- รายการทั้งหมด ---------------- */
+function renderList(){
+  const from = $('f-from').value, to = $('f-to').value, ty = $('f-type').value, stt = $('f-status').value, q = $('f-q').value.trim().toLowerCase();
+  const list = S.data.tx.filter(t => (!from || t.date >= from) && (!to || t.date <= to) && (!ty || t.type === ty) && (!stt || t.status === stt) &&
+    (!q || [t.id, t.name, t.note, t.ref, t.voidReason].join(' ').toLowerCase().includes(q))).slice().reverse();
+  const act = list.filter(t => t.status !== 'ยกเลิก');
+  const dep = act.filter(t => t.type === 'ฝาก').reduce((a,t) => a + t.amount, 0), wd = act.filter(t => t.type === 'เบิก').reduce((a,t) => a + t.amount, 0);
+  $('f-sum').textContent = `${list.length} รายการ · ฝาก ${fmt(dep)} · เบิก ${fmt(wd)} · สุทธิ ${fmt(dep - wd)} บาท`;
+  $('f-table').innerHTML = `<tr><th>รหัสรายการ</th><th>วันที่</th><th>นักเรียน</th><th>ประเภท</th><th class="num">จำนวน</th><th>หมายเหตุ</th><th>อ้างอิง / เวลาบันทึก</th><th></th></tr>` +
+    list.slice(0, 500).map(t => `<tr class="${t.status === 'ยกเลิก' ? 'void' : ''}"><td class="small">${t.id}</td><td>${beShort(t.date)}</td><td>${t.no}. ${esc(t.name.replace('สามเณร',''))}</td>
+      <td class="${t.type === 'ฝาก' ? 'dep' : 'wd'}">${t.type}</td><td class="num">${fmt(t.amount)}</td><td>${esc(t.note)}</td>
+      <td class="small muted reason">${esc(t.ref)}<br>${esc(t.ts)}${t.status === 'ยกเลิก' ? `<br><span class="wd">ยกเลิก: ${esc(t.voidReason)}</span>` : ''}</td>
+      <td>${t.status !== 'ยกเลิก' && !isClosed() ? `<button class="btn ghost sm" onclick="askVoid('${t.id}')">ยกเลิก</button>` : ''}</td></tr>`).join('') +
+    (list.length > 500 ? `<tr><td colspan="8" class="muted">แสดง 500 รายการล่าสุด ใช้ตัวกรองเพื่อดูเพิ่ม</td></tr>` : '');
+}
+
+/* ---------------- ยกเลิกรายการ ---------------- */
+function askVoid(id){
+  const t = S.data.tx.find(x => x.id === id); if (!t) return;
+  modal('ยกเลิกรายการ ' + id, `<div class="confirm-box">${beLong(t.date)} · ${esc(t.name)}<br><b class="${t.type==='ฝาก'?'dep':'wd'}">${t.type} ${fmt(t.amount)} บาท</b> ${t.note ? '· ' + esc(t.note) : ''}</div>
+    <p class="small">รายการจะไม่ถูกลบ แต่ขึ้นสถานะ "ยกเลิก" พร้อมเหตุผล และไม่นำไปคิดยอด</p>
+    <div class="field"><label>เหตุผลการยกเลิก (จำเป็น)</label><input id="void-reason" placeholder="เช่น บันทึกจำนวนผิด ที่ถูกคือ 200 บาท"></div>`,
+    [{ label: 'ไม่ยกเลิก', cls: 'ghost' }, { label: 'ยืนยันยกเลิกรายการ', cls: 'wd', keep: true, fn: async () => {
+      const reason = $('void-reason').value.trim();
+      if (reason.length < 3) { toast('กรุณาระบุเหตุผล', 'err'); return false; }
+      const res = await mutate('void', { year: S.year, txId: id, reason });
+      if (res) toast('ยกเลิกรายการ ' + id + ' แล้ว', 'ok');
+    }}]);
+}
+
+/* ---------------- จัดการปีและนักเรียน ---------------- */
+function renderManage(){
+  const i = S.data.info;
+  $('m-year').textContent = S.data.year + (i.status === 'ปิดยอด' ? ' (ปิดยอด)' : ' (เปิดใช้งาน)');
+  $('m-info').innerHTML = `<div>ชั้น <b>มัธยมศึกษาปีที่ ${esc(i.classroom)}</b></div><div>ครูที่ปรึกษา <b>${esc(i.advisor)}</b> · ${esc(i.advisorPos)}</div><div>ผู้ลงนามที่ 2 <b>${esc(i.signer2)}</b> · ${esc(i.signer2Pos)} (${esc(i.signer2Role)})</div>`;
+  $('m-students').innerHTML = `<tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ</th><th class="num">คงเหลือ</th><th>สถานะ</th></tr>` + S.data.students.slice().sort((a,b)=>a.no-b.no).map(s => {
+    const b = balanceOf(s.id), cl = s.status === 'ปิดบัญชี';
+    return `<tr class="${cl ? 'closed' : ''}"><td>${s.no}</td><td>${s.id}</td><td>${esc(fullName(s))}</td><td class="num">${fmt(b)}</td><td>${isClosed() ? esc(s.status) :
+      cl ? `<button class="btn ghost sm" onclick="setStatus(${s.id},'ปกติ')">เปิดบัญชีอีกครั้ง</button>` : `<button class="btn ghost sm" ${Math.abs(b) > 0.001 ? 'disabled title="ต้องเบิกให้ยอดเป็น 0 ก่อน"' : ''} onclick="setStatus(${s.id},'ปิดบัญชี')">ปิดบัญชี</button>`}</td></tr>`; }).join('');
+  $('close-label').textContent = `พิมพ์คำว่า "ปิดยอด ${S.data.year}" เพื่อยืนยัน`;
+  $('close-confirm').placeholder = 'ปิดยอด ' + S.data.year;
+  const maxY = Math.max(...S.config.years.map(y => y.year));
+  if (!$('ny-year').value) { $('ny-year').value = maxY + 1; $('ny-class').value = i.classroom; $('ny-adv').value = i.advisor; $('ny-advpos').value = i.advisorPos; $('ny-s2').value = i.signer2; $('ny-s2pos').value = i.signer2Pos; $('ny-s2role').value = i.signer2Role; }
+}
+async function setStatus(sid, status){ const r = await mutate('setStudentStatus', { year: S.year, sid, status }); if (r) toast('ปรับสถานะแล้ว', 'ok'); }
+async function addStudent(){
+  const st = { no: $('ns-no').value, id: $('ns-id').value, prefix: $('ns-prefix').value, first: $('ns-first').value, last: $('ns-last').value, nick: $('ns-nick').value };
+  const r = await mutate('addStudent', { year: S.year, student: st });
+  if (r) { toast('เพิ่มนักเรียนแล้ว', 'ok'); ['ns-no','ns-id','ns-first','ns-last','ns-nick'].forEach(x => $(x).value = ''); }
+}
+function closeYear(){
+  const c = $('close-confirm').value.trim();
+  if (c !== 'ปิดยอด ' + S.data.year) { toast(`พิมพ์ "ปิดยอด ${S.data.year}" ให้ถูกต้อง`, 'err'); return; }
+  modal('ปิดปีบัญชี ' + S.data.year, `<div class="confirm-box">ยอดคงเหลือทั้งห้อง <b>${fmt(S.data.totals.bal)} บาท</b><br>หลังปิดแล้วจะบันทึกฝาก/เบิกในปีนี้ไม่ได้อีก</div>`,
+    [{ label: 'ยกเลิก', cls: 'ghost' }, { label: 'ยืนยันปิดปีบัญชี', cls: 'warn', fn: async () => {
+      const r = await mutate('closeYear', { year: S.year, confirm: c }); if (r) { S.config = r.config; toast('ปิดปีบัญชีเรียบร้อย', 'ok'); }
+    }}]);
+}
+function parseNewList(){
+  return $('ny-list').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const c = l.split(/\t|,|\s{2,}/).map(x => x.trim()).filter(x => x !== '');
+    if (c.length >= 6) return { no: c[0], id: c[1], prefix: c[2], first: c[3], last: c[4], nick: c[5] };
+    return { no: c[0], id: c[1], prefix: 'สามเณร', first: c[2] || '', last: c[3] || '', nick: c[4] || '' };
+  });
+}
+function previewNewList(){ const l = parseNewList(); $('ny-prev').textContent = l.length ? `อ่านได้ ${l.length} รูป เช่น ${l[0].no}. ${l[0].prefix}${l[0].first} ${l[0].last} (${l[0].nick})` : 'รองรับ 5 คอลัมน์ (เลขที่ รหัส ชื่อ นามสกุล ชื่อเล่น) หรือ 6 คอลัมน์ (มีคำนำหน้าหลังรหัส)'; }
+function openYear(){
+  const list = parseNewList(), y = +$('ny-year').value;
+  if (!list.length) { toast('กรุณาวางรายชื่อนักเรียน', 'err'); return; }
+  modal('เปิดปีการศึกษา ' + y, `<div class="confirm-box">ชั้นมัธยมศึกษาปีที่ ${esc($('ny-class').value)} · ${list.length} รูป<br>ครูที่ปรึกษา ${esc($('ny-adv').value)}</div>`,
+    [{ label: 'ยกเลิก', cls: 'ghost' }, { label: 'สร้างปีใหม่', fn: async () => {
+      const r = await mutate('openYear', { newYear: y, classroom: $('ny-class').value, advisor: $('ny-adv').value, advisorPos: $('ny-advpos').value, signer2: $('ny-s2').value, signer2Pos: $('ny-s2pos').value, signer2Role: $('ny-s2role').value, students: list }, false);
+      if (r) { toast('สร้างปี ' + y + ' เรียบร้อย', 'ok'); store.set('dep_year', y); await startApp(r.config); }
+    }}]);
+}
+
+/* ---------------- เรียกคำสั่งที่เขียนข้อมูล ---------------- */
+async function mutate(action, payload, applyYear = true){
+  S.busy = true; setSync('busy', 'กำลังบันทึก…');
+  try {
+    const r = await api(action, payload);
+    if (r && r.duplicate) { toast('รายการนี้บันทึกไปแล้ว (กันกดซ้ำ)', 'ok'); await refresh(true); return null; }
+    if (applyYear && r && r.year) setData(r.year, true);
+    return r;
+  } catch(e) { toast(e.message, 'err'); setSync('bad', 'บันทึกไม่สำเร็จ'); return null; }
+  finally { S.busy = false; }
+}
+
+/* ---------------- หน้าต่าง / แจ้งเตือน ---------------- */
+function modal(title, html, buttons){
+  const root = $('modal-root');
+  root.innerHTML = `<div class="modal-back"><div class="modal"><h3>${esc(title)}</h3>${html}<div class="acts">${buttons.map((b,i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div></div>`;
+  const close = () => root.innerHTML = '';
+  root.querySelector('.modal-back').addEventListener('click', e => { if (e.target.classList.contains('modal-back')) close(); });
+  root.querySelectorAll('.acts button').forEach(btn => btn.addEventListener('click', async () => {
+    const b = buttons[+btn.dataset.i];
+    if (!b.fn) return close();
+    root.querySelectorAll('.acts button').forEach(x => x.disabled = true);
+    btn.textContent = 'กำลังบันทึก…';
+    const r = await b.fn();
+    if (r === false) { root.querySelectorAll('.acts button').forEach(x => x.disabled = false); btn.textContent = b.label; return; }
+    close();
+  }));
+  const first = root.querySelector('input'); if (first) first.focus();
+}
+function toast(msg, cls = ''){
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className = 'toast ' + cls; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), cls === 'err' ? 6000 : 3500);
+}
+
+/* =========================================================
+   รายงาน A4 ตามแบบหนังสือราชการ
+   ========================================================= */
+let WEBFONT = false;
+function detectFont(){
+  try {
+    const c = document.createElement('canvas').getContext('2d'), t = 'กขคงจฉ abcdef 0123';
+    c.font = '72px monospace'; const base = c.measureText(t).width;
+    const has = ['TH Sarabun New','TH SarabunPSK','TH Sarabun PSK'].some(f => { c.font = `72px "${f}", monospace`; return c.measureText(t).width !== base; });
+    WEBFONT = !has;
+  } catch(e) { WEBFONT = true; }
+  $('font-note').textContent = WEBFONT ? 'เครื่องนี้ไม่มีฟอนต์ TH Sarabun New ใช้ Sarabun ขนาดเทียบเท่า 16 pt แทน' : 'ใช้ฟอนต์ TH Sarabun New 16 pt';
+}
+function applyPreset(){
+  const p = $('r-preset').value, t = todayISO(), { y, m } = parts(t);
+  const pad = n => String(n).padStart(2, '0'), last = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  if (p === 'all') { $('r-from').value = ''; $('r-to').value = t; }
+  if (p === 'month') { $('r-from').value = `${y}-${pad(m)}-01`; $('r-to').value = t; }
+  if (p === 'lastmonth') { const yy = m === 1 ? y - 1 : y, mm = m === 1 ? 12 : m - 1; $('r-from').value = `${yy}-${pad(mm)}-01`; $('r-to').value = `${yy}-${pad(mm)}-${pad(last(yy, mm))}`; }
+  renderReport();
+}
+function setPresetCustom(){ $('r-preset').value = 'custom'; renderReport(); }
+
+function reportData(from, to){
+  const stus = S.data.students.slice().sort((a,b) => a.no - b.no);
+  const used = S.data.tx.filter(t => !to || t.date <= to);
+  const rows = stus.map(s => {
+    let carry = 0, dep = 0, wd = 0, n = 0;
+    used.forEach(t => {
+      if (t.sid !== s.id || t.status === 'ยกเลิก') return;
+      const v = t.type === 'ฝาก' ? t.amount : -t.amount;
+      if (from && t.date < from) carry += v;
+      else { n++; if (t.type === 'ฝาก') dep += t.amount; else wd += t.amount; }
+    });
+    return { s, carry, dep, wd, end: carry + dep - wd, n };
+  });
+  const sum = k => rows.reduce((a,r) => a + r[k], 0);
+  return { rows, tot: { carry: sum('carry'), dep: sum('dep'), wd: sum('wd'), end: sum('end'), n: sum('n') }, code: checksum(used), count: used.length };
+}
+
+function reportHTML(){
+  const kind = $('r-kind').value, from = $('r-from').value, to = $('r-to').value || todayISO(), sign = $('r-sign').value;
+  const TH = $('r-thai').checked, N = v => TH ? thd(v) : String(v), M = n => N(fmtDash(n));
+  const d = S.data, i = d.info, cfg = S.config, rd = reportData(from, to);
+  const cls = TH ? thd(i.classroom) : i.classroom;
+  const dateLine = sign ? 'วันที่ ' + N(beLong(sign)) : 'วันที่ ........ เดือน .......................... พ.ศ. ..........';
+  const sig = (name, l1, l2, pre = 'ลงชื่อ') => `<div class="sig-blk"><div class="ln">${pre} ......................................................</div><div>(${esc(name || '......................................................')})</div>${l1 ? `<div>${esc(l1)}</div>` : ''}${l2 ? `<div>${esc(l2)}</div>` : ''}<div>${dateLine}</div></div>`;
+  const printed = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'long', timeStyle: 'short' });
+  const foot = `<div class="foot">พิมพ์จากระบบบัญชีเงินฝากนักเรียน เมื่อ ${N(printed)} · ข้อมูลถึงวันที่ ${N(beShort(to))} · จำนวนรายการ ${N(rd.count)} รายการ · รหัสตรวจสอบข้อมูล ${rd.code}</div>`;
+  let h = '';
+
+  if (kind === 'summary') {
+    const period = from ? `ระหว่างวันที่ ${N(beLong(from))} ถึงวันที่ ${N(beLong(to))}` : `ข้อมูล ณ วันที่ ${N(beLong(to))}`;
+    h += `<p class="head">รายงานบัญชีเงินฝากปัจจัยนักเรียนสามเณร</p>
+      <p class="head">ชั้นมัธยมศึกษาปีที่ ${cls} ปีการศึกษา ${N(d.year)}</p>
+      <p class="head">${esc(cfg.school)} ${esc(cfg.division)}</p>
+      <p class="sub">${period}</p>
+      <table class="rt"><colgroup><col style="width:0.8cm"><col style="width:2.1cm"><col>${from ? '<col style="width:1.45cm"><col style="width:1.45cm"><col style="width:1.45cm"><col style="width:1.6cm"><col style="width:2.1cm">' : '<col style="width:1.6cm"><col style="width:1.6cm"><col style="width:1.75cm"><col style="width:2.3cm">'}</colgroup>
+      <thead><tr><th>ที่</th><th>รหัส<br>นักเรียน</th><th>ชื่อ - สกุล</th>${from ? '<th>ยอด<br>ยกมา</th>' : ''}<th>ฝาก</th><th>เบิก</th><th>คงเหลือ</th><th>ลายมือชื่อ<br>นักเรียน</th></tr></thead><tbody>
+      ${rd.rows.map(r => `<tr><td class="cc">${N(r.s.no)}</td><td class="cc id">${N(r.s.id)}</td><td>${esc(fullName(r.s))}${r.s.status === 'ปิดบัญชี' ? ' (ปิดบัญชี)' : ''}</td>
+        ${from ? `<td class="n">${M(r.carry)}</td>` : ''}<td class="n">${M(r.dep)}</td><td class="n">${M(r.wd)}</td><td class="n">${M(r.end)}</td><td class="sig"></td></tr>`).join('')}
+      <tr class="total"><td colspan="3" class="cc">รวมทั้งสิ้น ${N(rd.rows.length)} รูป</td>${from ? `<td class="n">${M(rd.tot.carry)}</td>` : ''}<td class="n">${M(rd.tot.dep)}</td><td class="n">${M(rd.tot.wd)}</td><td class="n">${M(rd.tot.end)}</td><td></td></tr>
+      <tr class="total"><td colspan="${from ? 8 : 7}" class="cc">(${esc(bahtText(rd.tot.end))})</td></tr></tbody></table>
+      <div class="signoff"><p class="para">ขอรับรองว่ารายการเงินฝากปัจจัยของนักเรียนข้างต้นถูกต้องตามความเป็นจริงทุกประการ โดยมีรายละเอียดการฝากและเบิกของนักเรียนแต่ละรูปบันทึกไว้ในระบบ ตรวจสอบได้ทุกรายการ</p>
+      <div class="sigs">${sig(i.advisor, 'ครูที่ปรึกษาชั้นมัธยมศึกษาปีที่ ' + cls, i.advisorPos)}${sig(i.signer2, i.signer2Pos, i.signer2Role ? '(' + i.signer2Role + ')' : '')}</div>${foot}</div>`;
+  } else {
+    const active = rd.rows.filter(r => r.s.status !== 'ปิดบัญชี' || Math.abs(r.end) > 0.001);
+    const tot = active.reduce((a,r) => a + r.end, 0);
+    h += `<p class="head">บันทึกการส่งมอบเงินฝากปัจจัยนักเรียนสามเณร</p>
+      <p class="head">ชั้นมัธยมศึกษาปีที่ ${cls} ปีการศึกษา ${N(d.year)}</p>
+      <p class="head">${esc(cfg.school)} ${esc(cfg.division)}</p>
+      <p class="para">ข้าพเจ้า ${esc(i.advisor)} ${esc(i.advisorPos)} ในฐานะครูที่ปรึกษาชั้นมัธยมศึกษาปีที่ ${cls} ปีการศึกษา ${N(d.year)} ขอส่งมอบเงินฝากปัจจัยของนักเรียนจำนวน ${N(active.length)} รูป รวมเป็นเงินทั้งสิ้น ${N(fmt(tot))} บาท (${esc(bahtText(tot))}) ยอด ณ วันที่ ${N(beLong(to))} ให้แก่ครูที่ปรึกษาผู้รับมอบ ตามรายละเอียดดังนี้</p>
+      <table class="rt"><colgroup><col style="width:0.8cm"><col style="width:2.3cm"><col><col style="width:2.6cm"><col style="width:3cm"></colgroup>
+      <thead><tr><th>ที่</th><th>รหัสนักเรียน</th><th>ชื่อ - สกุล</th><th>ยอดเงินส่งมอบ<br>(บาท)</th><th>ลายมือชื่อนักเรียน</th></tr></thead><tbody>
+      ${active.map(r => `<tr><td class="cc">${N(r.s.no)}</td><td class="cc id">${N(r.s.id)}</td><td>${esc(fullName(r.s))}</td><td class="n">${M(r.end)}</td><td class="sig"></td></tr>`).join('')}
+      <tr class="total"><td colspan="3" class="cc">รวมทั้งสิ้น</td><td class="n">${M(tot)}</td><td></td></tr>
+      <tr class="total"><td colspan="5" class="cc">(${esc(bahtText(tot))})</td></tr></tbody></table>
+      <div class="signoff"><p class="para">ทั้งนี้ ผู้รับมอบได้ตรวจนับเงินและตรวจสอบรายการถูกต้องครบถ้วนตามรายละเอียดข้างต้นแล้ว</p>
+      <div class="sigs">${sig(i.advisor, 'ผู้ส่งมอบ', i.advisorPos)}${sig('', 'ผู้รับมอบ', 'ครูที่ปรึกษาคนใหม่')}</div>
+      <div class="sigs center">${sig(i.signer2, 'พยาน', i.signer2Pos)}</div>${foot}</div>`;
+  }
+
+  if ($('r-annex').checked) {
+    h += `<div class="page-break"></div><p class="head">รายละเอียดการฝากและเบิกรายรูป (แนบท้าย)</p><p class="sub">${from ? `ระหว่างวันที่ ${N(beLong(from))} ถึงวันที่ ${N(beLong(to))}` : `ข้อมูล ณ วันที่ ${N(beLong(to))}`}</p>`;
+    rd.rows.forEach(r => {
+      const st = statementRows(r.s.id, from, to);
+      if (!st.rows.length && Math.abs(st.carry) < 0.001) return;
+      h += `<div class="stmt"><div class="annex-h">${N(r.s.no)}. ${esc(fullName(r.s))} รหัส ${N(r.s.id)} · คงเหลือ ${N(fmt(st.end))} บาท</div>
+        <table class="rt"><colgroup><col style="width:2.5cm"><col style="width:2.5cm"><col><col style="width:1.7cm"><col style="width:1.7cm"><col style="width:1.8cm"></colgroup>
+        <thead><tr><th>วันที่</th><th>เลขที่รายการ</th><th>หมายเหตุ</th><th>ฝาก</th><th>เบิก</th><th>คงเหลือ</th></tr></thead><tbody>
+        ${from ? `<tr><td></td><td></td><td>ยอดยกมา</td><td></td><td></td><td class="n">${M(st.carry)}</td></tr>` : ''}
+        ${st.rows.map(t => `<tr${t.status === 'ยกเลิก' ? ' style="text-decoration:line-through;color:#666"' : ''}><td class="cc id">${N(beShort(t.date))}</td><td class="cc id">${N(t.id)}</td><td>${esc(t.note)}${t.status === 'ยกเลิก' ? ' (ยกเลิก: ' + esc(t.voidReason.replace(/\s*\(ยกเลิกเมื่อ.*\)$/, '')) + ')' : ''}</td>
+          <td class="n">${t.type === 'ฝาก' ? M(t.amount) : ''}</td><td class="n">${t.type === 'เบิก' ? M(t.amount) : ''}</td><td class="n">${t.status === 'ยกเลิก' ? '' : M(t.bal)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    });
+  }
+  return `<div class="doc ${WEBFONT ? 'webfont' : ''}">${h}</div>`;
+}
+function renderReport(){
+  if (!S.data) return;
+  if (!$('r-to').value) $('r-to').value = todayISO();
+  $('r-preview').innerHTML = `<div class="doc-page">${reportHTML()}</div>`;
+}
+function printReport(){ $('print-root').innerHTML = `<div class="doc-page">${reportHTML()}</div>`; window.print(); }
+function printStatement(){
+  const sid = +$('l-stu').value, s = stu(sid); if (!s) return;
+  const st = statementRows(sid), i = S.data.info, N = thd, M = n => thd(fmtDash(n));
+  const sig = (name, l1, l2) => `<div class="sig-blk"><div class="ln">ลงชื่อ ......................................................</div><div>(${esc(name)})</div>${l1 ? `<div>${esc(l1)}</div>` : ''}${l2 ? `<div>${esc(l2)}</div>` : ''}<div>วันที่ ........ เดือน .......................... พ.ศ. ..........</div></div>`;
+  const h = `<p class="head">สมุดบัญชีเงินฝากปัจจัยนักเรียน</p><p class="head">${esc(fullName(s))} รหัสนักเรียน ${N(s.id)} เลขที่ ${N(s.no)}</p>
+    <p class="sub">ชั้นมัธยมศึกษาปีที่ ${N(i.classroom)} ปีการศึกษา ${N(S.data.year)} ${esc(S.config.school)}</p>
+    <table class="rt"><colgroup><col style="width:2.5cm"><col style="width:2.5cm"><col><col style="width:1.7cm"><col style="width:1.7cm"><col style="width:1.8cm"></colgroup>
+    <thead><tr><th>วันที่</th><th>เลขที่รายการ</th><th>หมายเหตุ</th><th>ฝาก</th><th>เบิก</th><th>คงเหลือ</th></tr></thead><tbody>
+    ${st.rows.map(t => `<tr${t.status === 'ยกเลิก' ? ' style="text-decoration:line-through;color:#666"' : ''}><td class="cc id">${N(beShort(t.date))}</td><td class="cc id">${N(t.id)}</td><td>${esc(t.note)}${t.status === 'ยกเลิก' ? ' (ยกเลิก)' : ''}</td><td class="n">${t.type === 'ฝาก' ? M(t.amount) : ''}</td><td class="n">${t.type === 'เบิก' ? M(t.amount) : ''}</td><td class="n">${t.status === 'ยกเลิก' ? '' : M(t.bal)}</td></tr>`).join('')}
+    <tr class="total"><td colspan="5" class="cc">คงเหลือ (${esc(bahtText(st.end))})</td><td class="n">${M(st.end)}</td></tr></tbody></table>
+    <div class="sigs">${sig(fullName(s), 'นักเรียนเจ้าของบัญชี', '')}${sig(i.advisor, 'ครูที่ปรึกษา', i.advisorPos)}</div>
+    <div class="foot">พิมพ์จากระบบบัญชีเงินฝากนักเรียน · รหัสตรวจสอบข้อมูล ${checksum(S.data.tx.filter(t => t.sid === sid))}</div>`;
+  $('print-root').innerHTML = `<div class="doc-page"><div class="doc ${WEBFONT ? 'webfont' : ''}">${h}</div></div>`;
+  window.print();
+}
+
+/* ---------------- เริ่มทำงาน ---------------- */
+(async function init(){
+  if (!S.api) { show('setup'); return; }
+  if (!S.pin) { show('gate'); $('pin').focus(); return; }
+  try { const d = await api('login'); await startApp(d.config); }
+  catch(e) { show('gate'); $('gate-err').textContent = e.message; }
+})();
+</script>
+</body>
+</html>
