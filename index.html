@@ -119,6 +119,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.94rem;background:#fff}
 .pick{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;cursor:pointer;text-align:left}
 .pick b{display:block;font-size:.95rem}
 .pick span{font-size:.78rem;color:var(--muted)}
+.pick-wrap{max-height:380px;overflow:auto}
+.pick-tbl tbody tr{cursor:pointer}
+.pick-tbl tbody tr:hover td{background:#EEF6F1}
+.pick-tbl tr.on td{background:var(--green-soft)!important;font-weight:600}
+.pick-tbl tr.off{cursor:not-allowed;color:#9AA5A0}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid #B7C7BF;display:inline-block;vertical-align:middle}
+tr.on .radio{border-color:var(--green);background:radial-gradient(var(--green) 45%,#fff 50%)}
+.acts-cell{white-space:nowrap;display:flex;gap:6px}
 .pick.on{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 2px #B6D7C5 inset}
 .pick:disabled{opacity:.4;cursor:not-allowed}
 .preview{border-radius:12px;background:var(--bg);padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
@@ -246,7 +254,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.94rem;background:#fff}
           <div class="field" style="max-width:320px"><input id="ov-search" placeholder="ค้นหา เลขที่ ชื่อ หรือชื่อเล่น" oninput="renderOverview()"></div>
           <div class="field" style="max-width:220px"><select id="ov-sort" onchange="renderOverview()"><option value="no">เรียงตามเลขที่</option><option value="bal">ยอดคงเหลือมาก → น้อย</option><option value="recent">มีรายการล่าสุด</option></select></div>
         </div>
-        <div class="grid stu-grid" id="stu-grid"></div>
+        <div class="tbl-wrap"><table class="tbl" id="stu-grid"></table></div>
       </div>
     </section>
 
@@ -262,7 +270,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.94rem;background:#fff}
           <div style="height:12px"></div>
           <div class="field"><label>เลือกนักเรียน</label><input id="e-search" placeholder="พิมพ์เลขที่ ชื่อ หรือชื่อเล่น เพื่อกรอง" oninput="renderPicker()"></div>
           <div style="height:8px"></div>
-          <div class="grid stu-pick" id="picker"></div>
+          <div class="tbl-wrap pick-wrap"><table class="tbl pick-tbl" id="picker"></table></div>
           <div style="height:16px"></div>
           <div class="row">
             <div><label class="small muted" style="display:block;margin-bottom:4px">ประเภท</label>
@@ -579,7 +587,16 @@ async function refresh(force){
   }
 }
 
+function normDate(v){
+  const t = String(v ?? '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  if (/^\d{5}(\.\d+)?$/.test(t)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+t) * 864e5).toISOString().slice(0, 10);
+  const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2500; if (y > 2400) y -= 543; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  return t;
+}
 function setData(d, rerender = true){
+  d.tx.forEach(t => { t.date = normDate(t.date); t.amount = Number(String(t.amount).replace(/,/g, '')) || 0; });
   S.data = d; S.lastSync = new Date();
   // คำนวณยอดจากสมุดรายการฝั่งเว็บ แล้วเทียบกับยอดที่สูตรในชีตคำนวณ
   const calc = computeBalances(d.tx);
@@ -588,6 +605,7 @@ function setData(d, rerender = true){
   const ok = !bad.length && Math.abs(totalCalc - d.totals.bal) < 0.001 && !d.mismatch.length && d.check.startsWith('✓');
   const t = S.lastSync.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
   setSync(ok ? '' : 'bad', ok ? `ตรงกับชีต 100% · ${t}` : `ยอดไม่ตรงกับชีต ${bad.length} รูป · ${t}`);
+  if (d.textRows) toast(`หน้า รายการ ${d.year} มี ${d.textRows} แถวที่ตัวเลขกลายเป็นข้อความ ทำให้สูตรรวมยอดไม่ได้ ให้เปิดชีต > เมนู ระบบบัญชีเงินฝาก > ซ่อมวันที่/ตัวเลขในหน้า รายการ`, 'err');
   const info = d.info;
   $('hdr-sub').textContent = `ชั้นมัธยมศึกษาปีที่ ${info.classroom} · ปีการศึกษา ${d.year} · ${info.advisor}`;
   const closed = info.status === 'ปิดยอด';
@@ -646,18 +664,19 @@ function renderOverview(){
   else list.sort((a,b) => a.no - b.no);
   const closed = isClosed();
   $('ov-note').textContent = `${S.data.students.length} รูป · ข้อมูลล่าสุดจากชีตทุก ${POLL_MS/1000} วินาที`;
-  $('stu-grid').innerHTML = list.map(s => {
-    const b = balanceOf(s.id), cl = s.status === 'ปิดบัญชี';
-    return `<div class="stu ${cl ? 'closed' : ''}">
-      <div style="display:flex;gap:10px;align-items:center"><div class="no">${s.no}</div><div style="min-width:0"><div class="nm">${esc(s.first)} ${esc(s.last)}</div><div class="nk">${esc(s.nick)} · ${s.id}${cl ? ' · <span class="badge gray">ปิดบัญชี</span>' : ''}</div></div></div>
-      <div class="bal ${b < 0 ? 'wd' : ''}">${fmt(b)} <small class="muted" style="font-size:.8rem;font-weight:400">บาท</small></div>
-      <div class="small muted">ล่าสุด ${last[s.id] ? beMid(last[s.id]) : '-'}</div>
-      <div class="acts">
-        <button class="btn dep sm" ${closed || cl ? 'disabled' : ''} onclick="gotoEntry(${s.id},'ฝาก')">ฝาก</button>
-        <button class="btn wd sm" ${closed || cl || b <= 0 ? 'disabled' : ''} onclick="gotoEntry(${s.id},'เบิก')">เบิก</button>
-        <button class="btn ghost sm" onclick="gotoLedger(${s.id})">สมุดบัญชี</button>
-      </div></div>`;
-  }).join('') || '<p class="muted">ไม่พบนักเรียน</p>';
+  const sm = id => S.data.summary.find(x => x.id === id) || { dep: 0, wd: 0, bal: 0, count: 0 };
+  $('stu-grid').innerHTML = `<thead><tr><th>เลขที่</th><th>ชื่อ - สกุล</th><th>ชื่อเล่น</th><th>รหัส</th><th class="num">ฝากรวม</th><th class="num">เบิกรวม</th><th class="num">คงเหลือ</th><th>ล่าสุด</th><th></th></tr></thead><tbody>` +
+    (list.map(s => {
+      const b = balanceOf(s.id), cl = s.status === 'ปิดบัญชี', m = sm(s.id);
+      return `<tr class="${cl ? 'closed' : ''}"><td>${s.no}</td><td><b>${esc(fullName(s))}</b>${cl ? ' <span class="badge gray">ปิดบัญชี</span>' : ''}</td><td>${esc(s.nick)}</td><td class="small">${s.id}</td>
+        <td class="num dep">${fmt(m.dep)}</td><td class="num wd">${fmt(m.wd)}</td><td class="num b ${b < 0 ? 'wd' : ''}" style="font-size:1.05rem">${fmt(b)}</td>
+        <td class="small muted">${last[s.id] ? beMid(last[s.id]) : '-'}</td>
+        <td><div class="acts-cell">
+          <button class="btn dep sm" ${closed || cl ? 'disabled' : ''} onclick="gotoEntry(${s.id},'ฝาก')">ฝาก</button>
+          <button class="btn wd sm" ${closed || cl || b <= 0 ? 'disabled' : ''} onclick="gotoEntry(${s.id},'เบิก')">เบิก</button>
+          <button class="btn ghost sm" onclick="gotoLedger(${s.id})">สมุดบัญชี</button></div></td></tr>`;
+    }).join('') || '<tr><td colspan="9" class="muted">ไม่พบนักเรียน</td></tr>') +
+    `</tbody><tfoot><tr><td colspan="4">รวม ${list.length} รูป</td><td class="num">${fmt(list.reduce((a,s) => a + sm(s.id).dep, 0))}</td><td class="num">${fmt(list.reduce((a,s) => a + sm(s.id).wd, 0))}</td><td class="num">${fmt(list.reduce((a,s) => a + balanceOf(s.id), 0))}</td><td colspan="2"></td></tr></tfoot>`;
 }
 function gotoEntry(sid, type){ S.sel = sid; S.type = type; openTab('entry'); $('e-amt').focus(); }
 function gotoLedger(sid){ openTab('ledger'); $('l-stu').value = sid; renderLedger(); }
@@ -667,7 +686,9 @@ function renderEntry(){ setType(S.type, true); renderPicker(); updateEntryPrevie
 function renderPicker(){
   const q = $('e-search').value.trim().toLowerCase();
   const list = S.data.students.filter(s => !q || [s.no, s.first, s.last, s.nick, s.id].join(' ').toLowerCase().includes(q)).sort((a,b) => a.no - b.no);
-  $('picker').innerHTML = list.map(s => `<button class="pick ${S.sel === s.id ? 'on' : ''}" ${s.status === 'ปิดบัญชี' ? 'disabled' : ''} onclick="pickStu(${s.id})"><b>${s.no}. ${esc(s.nick || s.first)}</b><span>${esc(s.first)} · ${fmt(balanceOf(s.id))} ฿</span></button>`).join('');
+  $('picker').innerHTML = `<thead><tr><th style="width:34px"></th><th>เลขที่</th><th>ชื่อเล่น</th><th>ชื่อ - สกุล</th><th class="num">คงเหลือ</th></tr></thead><tbody>` +
+    list.map(s => { const off = s.status === 'ปิดบัญชี';
+      return `<tr class="${S.sel === s.id ? 'on' : ''} ${off ? 'off' : ''}" ${off ? '' : `onclick="pickStu(${s.id})"`}><td><span class="radio"></span></td><td>${s.no}</td><td>${esc(s.nick)}</td><td>${esc(fullName(s))}${off ? ' <span class="badge gray">ปิดบัญชี</span>' : ''}</td><td class="num">${fmt(balanceOf(s.id))}</td></tr>`; }).join('') + '</tbody>';
   if (list.length === 1 && q && list[0].status !== 'ปิดบัญชี' && S.sel !== list[0].id) pickStu(list[0].id);
 }
 function pickStu(id){ S.sel = id; renderPicker(); updateEntryPreview(); }
